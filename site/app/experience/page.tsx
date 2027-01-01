@@ -1,329 +1,138 @@
-import Link from "next/link"
-import { Button } from "@/components/ui/button"
-import { Calendar, Building } from "lucide-react"
-import { SiteLayout } from "@/components/site-layout"
+import type { Metadata } from "next"
+import { Icon } from "@/components/icon"
+import { type Company, type Role, companies, education, projects } from "@/content/experience"
+
+export const metadata: Metadata = {
+  title: "Experience",
+  alternates: { canonical: "/experience/", types: { "text/markdown": "/experience.md" } },
+  description: "Ayan Sen's roles at JPMorgan Chase, Obtainable, Expedia Group and Hewlett Packard Enterprise.",
+}
+
+function RoleDetails({ role }: { role: Role }) {
+  return (
+    <div className="space-y-2">
+      {role.summary && <p>{role.summary}</p>}
+      {role.points && (
+        <ul className="list-disc space-y-1 pl-5">
+          {role.points.map((point) => (
+            <li key={point}>{point}</li>
+          ))}
+        </ul>
+      )}
+      {role.links && (
+        <div className="flex flex-wrap gap-2 pt-2">
+          {role.links.map((link) => (
+            <a key={link.href} href={link.href} className="btn-outline h-auto min-h-9 whitespace-normal">
+              {link.label}
+            </a>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+type CardHeaderProps = { title: string; subtitle?: string; dates?: string }
+
+function CardHeader({ title, subtitle, dates }: CardHeaderProps) {
+  return (
+    <div className="mb-4 flex flex-col justify-between gap-2 last:mb-0 md:flex-row md:items-center">
+      <div>
+        <h3>{title}</h3>
+        {subtitle && (
+          <p className="mt-1 flex items-center gap-2 text-muted-foreground">
+            <Icon name="building" className="h-4 w-4 shrink-0" />
+            {subtitle}
+          </p>
+        )}
+      </div>
+      {dates && (
+        <p className={dates.endsWith("Present") ? "date-current" : "date"}>
+          <Icon name="calendar" className="h-4 w-4 shrink-0" />
+          {dates}
+        </p>
+      )}
+    </div>
+  )
+}
+
+function CompanyCard({ company }: { company: Company }) {
+  const [first] = company.roles
+  const single = company.roles.length === 1
+
+  return (
+    <div className="card">
+      <CardHeader
+        title={company.name}
+        subtitle={single ? [first.title, first.place].filter(Boolean).join(" | ") : "Multiple Roles"}
+        dates={company.dates ?? first.dates}
+      />
+      {single ? (
+        <RoleDetails role={first} />
+      ) : (
+        <div className="timeline">
+          {company.roles.map((role) => (
+            <div key={role.dates}>
+              <h4>{role.title}</h4>
+              <p className="mb-2 text-muted-foreground">{[role.place, role.dates].filter(Boolean).join(" | ")}</p>
+              <RoleDetails role={role} />
+            </div>
+          ))}
+        </div>
+      )}
+      {company.tags && (
+        <ul className="mt-6 flex flex-wrap gap-2">
+          {company.tags.map((tag) => (
+            <li key={tag} className="tag">
+              {tag}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
 
 export default function Experience() {
   return (
-    <SiteLayout>
-      <section className="py-16 md:py-24">
-        <div className="container">
-          <h1 className="text-3xl md:text-4xl font-bold mb-12 text-center">Professional Experience</h1>
+    <>
+      <div className="border-b bg-muted px-8 py-12 text-center md:py-16">
+        <h1>
+          Professional <span className="text-primary">Experience</span>
+        </h1>
+        <p className="mt-4 text-muted-foreground">
+          My full profile is on{" "}
+          <a href="https://www.linkedin.com/in/ayansen89/" className="link">
+            LinkedIn
+          </a>
+          .
+        </p>
+      </div>
 
-          <div className="space-y-12">
-            {/* Current Role */}
-            <div className="bg-background rounded-lg p-6 shadow-sm">
-              <div className="flex flex-col md:flex-row justify-between mb-4">
-                <div>
-                  <h3 className="text-2xl font-bold">JPMorgan Chase & Co.</h3>
-                  <div className="flex items-center text-muted-foreground mt-1">
-                    <Building className="h-4 w-4 mr-2" />
-                    <span>Executive Director, Sr Principal Software Engineer</span>
-                  </div>
-                </div>
-                <div className="flex items-center text-muted-foreground mt-2 md:mt-0">
-                  <Calendar className="h-4 w-4 mr-2" />
-                  <span>Aug 2023 - Present · 1 yr 10 mos</span>
-                </div>
-              </div>
-              <div className="space-y-4">
+      <div className="container max-w-5xl space-y-12 py-12">
+        <section aria-label="Roles" className="space-y-8">
+          {companies.map((company) => (
+            <CompanyCard key={company.name} company={company} />
+          ))}
+        </section>
 
-                <div className="mt-6 border-l-4 border-primary pl-4 py-2">
-                  <h4 className="text-xl font-semibold">API Marketplace</h4>
-                  <p className="text-muted-foreground mb-2">Executive Director, Sr Principal Software Engineer | Seattle, Washington, United States | Aug 2023 - Present </p>
-                  <p className="mb-2">
-                    Leading the design and expansion of JPMorgan Chase's enterprise-wide API Marketplace. The platform enables
-                    seamless publishing, discovery, subscription, and monitoring of internal and external APIs.
-                  </p>
-                  <ul className="list-disc pl-5 space-y-1 mt-2">
-                    <li>
-                      Senior Individual Contributor providing technical direction to 100+ engineers.
-                    </li>
-                    <li>
-                      Established API-first architecture culture through design documents and contract reviews.
-                    </li>
-                    <li>
-                      Led development of 15+ services covering identity, analytics, user experience, API gateway, schema management and API governance.
-                    </li>
-                  </ul>
-                </div>
-
-                <div className="flex flex-wrap gap-2 mt-4">
-                  <span className="px-2 py-1 bg-muted rounded-md text-xs">Enterprise Architecture</span>
-                  <span className="px-2 py-1 bg-muted rounded-md text-xs">Platform as a Service (PAAS)</span>
-                  <span className="px-2 py-1 bg-muted rounded-md text-xs">API Management</span>
-                  <span className="px-2 py-1 bg-muted rounded-md text-xs">API Marketplace</span>
-                  <span className="px-2 py-1 bg-muted rounded-md text-xs">Security & Compliance</span>
-                  <span className="px-2 py-1 bg-muted rounded-md text-xs">Governance</span>
-                </div>
-              </div>
+        <section className="space-y-6">
+          <h2 className="text-2xl md:text-2xl">Projects</h2>
+          {projects.map((project) => (
+            <div key={project.title} className="card">
+              <CardHeader title={project.title} dates={project.dates} />
+              <RoleDetails role={project} />
             </div>
+          ))}
+        </section>
 
-            {/* Expedia Group Experience */}
-            <div className="bg-background rounded-lg p-6 shadow-sm">
-              <div className="flex flex-col md:flex-row justify-between mb-4">
-                <div>
-                  <h3 className="text-2xl font-bold">Expedia Group</h3>
-                  <div className="flex items-center text-muted-foreground mt-1">
-                    <Building className="h-4 w-4 mr-2" />
-                    <span>Multiple Roles</span>
-                  </div>
-                </div>
-                <div className="flex items-center text-muted-foreground mt-2 md:mt-0">
-                  <Calendar className="h-4 w-4 mr-2" />
-                  <span>10 yrs 9 mos</span>
-                </div>
-              </div>
-
-              <div className="space-y-8 mt-4">
-                {/* Principal Role */}
-                <div className="border-l-4 border-primary pl-4">
-                  <h4 className="text-xl font-semibold">Platform Architecture </h4>
-                  <p className="text-muted-foreground mb-2">
-                    Principal Software Engineer | Seattle, Washington, United States  | Jul 2020 - Aug 2023 · 3 yrs 2 mos
-                  </p>
-                  <div className="space-y-2">
-                    <p>
-                      Platform architect designing control plane and identity domains. Led Platform-as-a-Product vision
-                      in partnership with product and engineering teams.
-                    </p>
-                    <p className="mt-2">
-                      <strong>Open World Platform:</strong> Built a platform enabling partners of any size to configure
-                      and use the products and services they need to succeed in the travel ecosystem.
-                    </p>
-                    <p className="mt-2">
-                      <strong>Configuration Management:</strong> Developed a system for modeling partner-specific
-                      behavior as configurations, featured in Expedia Group's tech blog.
-                    </p>
-                  </div>
-                </div>
-
-                {/* Senior SDE Role 1 */}
-                <div className="border-l-4 border-primary pl-4">
-                  <h4 className="text-xl font-semibold">Trips</h4>
-                  <p className="text-muted-foreground mb-2">Senior Software Development Engineer | Greater Seattle Area | Sep 2019 - Jul 2020 · 11 mos</p>
-                  <div className="space-y-2">
-                    <p>
-                      <strong>Connected Trips - Trips Domain:</strong> Built the trips domain on the Expedia Group Travel Platform,
-                      enabling grouping of separately booked travel items into a single trip.
-                    </p>
-                    <ul className="list-disc pl-5 space-y-1 mt-2">
-                      <li>Built event-driven platforms for proactive customer service</li>
-                      <li>Led platform observability initiatives</li>
-                      <li>Mentored junior developers</li>
-                    </ul>
-                  </div>
-                </div>
-
-                {/* Senior SDE Role 2 */}
-                <div className="border-l-4 border-primary pl-4">
-                  <h4 className="text-xl font-semibold">Brand Expedia -  Platform</h4>
-                  <p className="text-muted-foreground mb-2">Senior Software Development Engineer | December 2012 - Sep 2019 · 6 yrs 9 mo | Gurgaon, India</p>
-                  <div className="space-y-2">
-                    <p>Focused on Distributed Systems and Data Streaming</p>
-                    <p className="mt-2">
-                      <strong>Haystack:</strong> Contributed to Haystack, an open-source distributed tracing project
-                      that helps detect and fix problems in microservice architectures.
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap gap-2 mt-6">
-                <span className="px-2 py-1 bg-muted rounded-md text-xs">Enterprise Architecture</span>
-                <span className="px-2 py-1 bg-muted rounded-md text-xs">Platform as a Service</span>
-                <span className="px-2 py-1 bg-muted rounded-md text-xs">API Development</span>
-                <span className="px-2 py-1 bg-muted rounded-md text-xs">Distributed Systems</span>
-                <span className="px-2 py-1 bg-muted rounded-md text-xs">Data Streaming</span>
-                <span className="px-2 py-1 bg-muted rounded-md text-xs">Event-Driven Architecture</span>
-                <span className="px-2 py-1 bg-muted rounded-md text-xs">Open Source</span>
-                <span className="px-2 py-1 bg-muted rounded-md text-xs">Coaching & Mentoring</span>
-                <span className="px-2 py-1 bg-muted rounded-md text-xs">Team Mentoring</span>
-                <span className="px-2 py-1 bg-muted rounded-md text-xs">Configuration Management</span>
-              </div>
-            </div>
-
-            {/* LifeLyk Role */}
-            <div className="bg-background rounded-lg p-6 shadow-sm">
-              <div className="flex flex-col md:flex-row justify-between mb-4">
-                <div>
-                  <h3 className="text-2xl font-bold">Lifelyk</h3>
-                  <div className="flex items-center text-muted-foreground mt-1">
-                    <Building className="h-4 w-4 mr-2" />
-                    <span>Founding Engineer</span>
-                  </div>
-                  <div className="border-l-4 border-primary pl-4">
-                    <h4 className="text-xl font-semibold">Lifelyk</h4>
-                    <p className="text-muted-foreground mb-2">Founding Engineer | Bangalore, India | December 2011 - Dec 2012 · 1 yr </p>
-                    <div className="space-y-2">
-                      <p>
-                        Founded Lifelyk (now sunset), a platform connecting photographers and artists with global audiences.
-                        Built the platform from scratch with another engineer, enabling creators to sell artwork, build
-                        a following, and monetize their work. Led technical architecture, core marketplace features,
-                        and product vision from concept to launch.
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap gap-2 mt-4">
-                    <span className="px-2 py-1 bg-muted rounded-md text-xs">System Design</span>
-                    <span className="px-2 py-1 bg-muted rounded-md text-xs">Ownership</span>
-                    <span className="px-2 py-1 bg-muted rounded-md text-xs">Problem Solving</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* HPE Role */}
-            <div className="bg-background rounded-lg p-6 shadow-sm">
-              <div className="flex flex-col md:flex-row justify-between mb-4">
-                <div>
-                  <h3 className="text-2xl font-bold">Hewlett Packard Enterprise</h3>
-                  <div className="flex items-center text-muted-foreground mt-1">
-                    <Building className="h-4 w-4 mr-2" />
-                    <span>Systems Software Engineer</span>
-                  </div>
-                  <div className="border-l-4 border-primary pl-4">
-                    <h4 className="text-xl font-semibold">ePrint Enterprise</h4>
-                    <p className="text-muted-foreground mb-2">Systems Software Engineer | Bangalore, India | Aug 2011 - Dec 2012 · 1 yr 5 mos</p>
-                    <div className="space-y-2">
-                      <p>
-                        Developed mobile printing solutions using Microsoft .NET (C#) and C++ for the Enterprise ePrint team.
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap gap-2 mt-4">
-                    <span className="px-2 py-1 bg-muted rounded-md text-xs">C#</span>
-                    <span className="px-2 py-1 bg-muted rounded-md text-xs">C++</span>
-                    <span className="px-2 py-1 bg-muted rounded-md text-xs">.NET</span>
-                  </div>
-                </div>
-              </div>
-
-            </div>
+        <section className="space-y-6">
+          <h2 className="text-2xl md:text-2xl">Education</h2>
+          <div className="card">
+            <CardHeader title={education.school} subtitle={education.degree} />
           </div>
-
-          {/* Education */}
-          <div className="mt-12">
-            <h2 className="text-2xl font-bold mb-6">Education</h2>
-            <div className="bg-background rounded-lg p-6 shadow-sm">
-              <div className="flex flex-col md:flex-row justify-between mb-4">
-                <div>
-                  <h4 className="text-xl font-bold">National Institute of Technology Durgapur</h4>
-                  <p className="text-muted-foreground">Bachelor of Technology (B.Tech.), Computer Engineering</p>
-                </div>
-              </div>
-              <p>
-              I earned a Bachelor's degree in Computer Science and Engineering, where I completed a comprehensive curriculum covering core subjects such as Algorithms, Data Structures, Compiler Design, Operating Systems, and Computer Networks, along with foundational engineering courses over four years.              </p>
-            </div>
-          </div>
-
-          {/* Publications */}
-          <div className="mt-12">
-            <h2 className="text-2xl font-bold mb-6">Publications</h2>
-            <div className="bg-background rounded-lg p-6 shadow-sm">
-              <div className="flex flex-col md:flex-row justify-between mb-4">
-                <div>
-                  <h4 className="text-xl font-bold">Configuration Management at Expediagroup</h4>
-                  <p className="text-muted-foreground">Medium - Expedia Group Tech · August 2023</p>
-                </div>
-                <div>
-                  <Button variant="outline" size="sm" asChild>
-                    <Link
-                      href="https://medium.com/expedia-group-tech/configuration-management-at-expedia-group-a23a7563a348"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      Read Article
-                    </Link>
-                  </Button>
-                </div>
-              </div>
-              <p className="mt-2">How Expediagroup modeled partner-specific behavior as configurations</p>
-            </div>
-          </div>
-
-          {/* Projects */}
-          <div className="mt-12">
-            <h2 className="text-2xl font-bold mb-6">Featured Projects</h2>
-            <div className="grid gap-6 md:grid-cols-2">
-              <div className="bg-background rounded-lg p-6 shadow-sm">
-                <h4 className="text-xl font-bold mb-2">API Marketplace</h4>
-                <p className="text-muted-foreground mb-4">Aug 2023 - Present | JPMorgan Chase & Co.</p>
-                <p className="mb-2">
-                  An enterprise-wide platform that simplifies the publishing, discovery, subscription, and observability of internal and external APIs.
-                  It features AI-driven agentic experiences powered by LLMS(large language models) and MCP(model context protocol) servers, along with semantic search and summarization to enhance API understanding.
-                  A custom Envoy-based API Gateway meets platform-specific needs and integrates easily with standard gateways like Apigee and Kong via a flexible plug-in system.
-                  The platform supports the entire API lifecycle—from onboarding and versioning to retirement—while enforcing security, compliance, and governance.
-                  With role-based access, usage analytics, and deployment across cloud and on-premise environments, it ensures secure, consistent, and efficient API consumption across the organization.
-                </p>
-              </div>
-              <div className="bg-background rounded-lg p-6 shadow-sm">
-                <h4 className="text-xl font-bold mb-2">Open World</h4>
-                <p className="text-muted-foreground mb-4">Jan 2020 - Aug 2023 | Expedia Group</p>
-                <p>
-                  A purpose-built platform where any size partner can leverage and configure the products and services
-                  they need to participate and succeed in the travel ecosystem.
-                </p>
-                <div className="mt-4"> 
-                  <Button variant="outline" size="sm" asChild>
-                    <Link href="https://partner.expediagroup.com/en-us/partnership" target="_blank"  rel="noopener noreferrer">
-                      Open Portal
-                    </Link>
-                  </Button>
-                </div>
-              </div>
-
-              <div className="bg-background rounded-lg p-6 shadow-sm">
-                <h4 className="text-xl font-bold mb-2">Connected Trips - Trips Domain</h4>
-                <p className="text-muted-foreground mb-4">Jan 2019 - Jul 2020 | Expedia Group</p>
-                <p>
-                  A foundational capability established on the EG Travel Platform. It groups travel items together as
-                  one trip, even when booked separately, providing a unified experience for travelers.
-                </p>
-              </div>
-
-              <div className="bg-background rounded-lg p-6 shadow-sm">
-                <h4 className="text-xl font-bold mb-2">Haystack</h4>
-                <p className="text-muted-foreground mb-4">2017 - 2019 | Expedia Group</p>
-                <p>
-                  A resilient, scalable tracing and analysis system. Haystack is an Expedia-backed open source
-                  distributed tracing project to facilitate detection and remediation of problems in microservice
-                  architectures.
-                </p>
-                <div className="mt-4">
-                  <Button variant="outline" size="sm" asChild>
-                    <Link href="https://expediadotcom.github.io/haystack/" target="_blank" rel="noopener noreferrer">
-                      Project Website
-                    </Link>
-                  </Button>
-                </div>
-              </div>
-
-              <div className="bg-background rounded-lg p-6 shadow-sm">
-                <h4 className="text-xl font-bold mb-2">Configuration Management</h4>
-                <p className="text-muted-foreground mb-4">2020 - 2023 | Expedia Group</p>
-                <p>
-                  Developed a system for modeling partner-specific behavior as configurations, enabling flexible and
-                  scalable customization of the platform for different partners.
-                </p>
-                <div className="mt-4"> 
-                  <Button variant="outline" size="sm" asChild>
-                    <Link
-                      href="https://medium.com/expedia-group-tech/configuration-management-at-expedia-group-a23a7563a348"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      Read Article
-                    </Link>
-                  </Button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-    </SiteLayout>
+        </section>
+      </div>
+    </>
   )
 }

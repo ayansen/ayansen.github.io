@@ -1,107 +1,113 @@
-import Image from "next/image"
+import type { Metadata } from "next"
 import Link from "next/link"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Download } from "lucide-react"
-import { SiteLayout } from "@/components/site-layout"
+import { JsonLd } from "@/components/json-ld"
+import { PostList } from "@/components/post-list"
+import { education } from "@/content/experience"
+import { posts } from "@/content/posts"
+import { principlesIntro } from "@/content/principles"
+import { contacts, profile, siteUrl } from "@/content/profile"
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/", types: { "text/markdown": "/index.md" } },
+}
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "@id": `${siteUrl}/#person`,
+  name: profile.name,
+  url: siteUrl,
+  image: `${siteUrl}/images/profile.webp`,
+  description: profile.tagline,
+  jobTitle: "Executive Director, Sr Principal Software Engineer",
+  worksFor: [
+    { "@type": "Organization", name: "JPMorgan Chase & Co." },
+    { "@type": "Organization", name: "Obtainable LLC", url: "https://obtainable.ai" },
+  ],
+  alumniOf: { "@type": "CollegeOrUniversity", name: education.school },
+  sameAs: contacts.filter((contact) => contact.href.startsWith("https")).map((contact) => contact.href),
+}
 
 export default function Home() {
   return (
-    <SiteLayout>
-      {/* Hero Section */}
-      <section className="py-12 md:py-16 bg-muted">
-        <div className="container grid gap-8 md:grid-cols-2 items-center">
+    <>
+      <section className="bg-muted py-12 md:py-16">
+        <div className="container grid items-center gap-8 md:grid-cols-2">
           <div className="space-y-6">
-            <h1 className="text-4xl md:text-6xl font-bold tracking-tight">
-              Hi, I'm <span className="text-primary">Ayan Sen</span>
+            <h1 className="text-4xl tracking-tight md:text-6xl">
+              Hi, I’m <span className="text-primary">Ayan Sen</span>
             </h1>
-            <p className="text-xl text-muted-foreground">Coder | Platform Architect | Principal Engineer</p>
-            <div className="flex gap-4">
-              <Button asChild>
-                <a href="#about">About Me</a>
-              </Button>
-              <Button variant="outline" asChild>
-                <Link href="/experience">My Experience</Link>
-              </Button>
+            <p className="text-xl text-muted-foreground">{profile.headline}</p>
+            <div className="flex flex-wrap gap-4">
+              <Link href="/principles/" className="btn-primary">
+                My Principles
+              </Link>
+              <a href="#about" className="btn-outline">
+                About Me
+              </a>
             </div>
           </div>
-          <div className="flex justify-center">
-            <div className="relative w-64 h-64 md:w-80 md:h-80 rounded-full overflow-hidden border-4 border-primary">
-              <Image
-
-                src="/images/profile.jpeg"
-                alt="Ayan Sen"
-                fill
-                className="object-cover"
-                priority
-              />
-            </div>
-          </div>
+          <img
+            src="/images/profile.webp"
+            alt="Ayan Sen"
+            width={400}
+            height={400}
+            fetchPriority="high"
+            className="mx-auto h-64 w-64 rounded-full border-4 border-primary object-cover md:h-80 md:w-80"
+          />
         </div>
       </section>
 
-      {/* About Section */}
-      <section id="about" className="py-8 px-8 px-12 md:py-12 md:px-16">
+      <section id="about" className="scroll-mt-16 py-12">
         <div className="container">
-          <h2 className="text-3xl md:text-4xl font-bold mb-12 text-center">What I Do</h2>
-          <div className="grid md:grid-cols-2 gap-12 items-start">
+          <h2 className="mb-12 text-center">About Me</h2>
+          <div className="grid items-center gap-12 md:grid-cols-2 md:px-16">
             <div className="space-y-8">
-              <div className="p-6 rounded-lg bg-muted/50 hover:bg-muted transition-colors">
-                <p className="text-base">
-                I’m a Principal Engineer who turns ideas into real, useful products.
-                I’m good at setting a clear vision and guiding teams to build things that work. 
-                I specialize in creating complex systems and writing clean code. 
+              {profile.about.map((paragraph) => (
+                <p key={paragraph} className="panel">
+                  {paragraph}
                 </p>
-              </div>
-
-              <div className="p-6 rounded-lg bg-muted/50 hover:bg-muted transition-colors">
-                <p className="text-base">
-                  I've built scalable distributed systems, intelligent, secure and multitenant control planes and various business domains related to travel, e-commerce and developer tools.
-                  I'm an active open-source contributor and advocate for collaborative, democratic software development. 
-                  Currently, I'm building agentic applications powered by large language models. 
-                  I'm excited about how autonomous workflows can transform how we build and use intelligent systems.
-                </p>
-              </div>
-
-              <div className="p-6 rounded-lg bg-muted/50 hover:bg-muted transition-colors">
-                <p className="text-base">
-                Beyond coding, I’m a curious thinker who loves to understand how and why things work. I follow the scientific method in how I explore the world. 
-                When I’m not working on tech or geeking out on science, I enjoy fixing things at home, playing sports outside, or listening to my family’s stories and challenges.
-                </p>
-              </div>
+              ))}
+              <Link href="/experience/" className="btn-outline">
+                My Experience
+              </Link>
             </div>
-            <div className="sticky top-24">
-              <div className="relative h-[600px] rounded-lg overflow-hidden shadow-lg">
-                <Image
-                  src="/images/introduction.png"
-                  alt="Engineering Systems"
-                  fill
-                  className="object-cover"
-                />
-              </div>
-            </div>
+            <img
+              src="/images/introduction.webp"
+              alt="Photos of Ayan outdoors and at a stadium, and a beagle looking at a laptop"
+              width={1200}
+              height={1200}
+              loading="lazy"
+              className="w-full rounded-lg shadow-lg"
+            />
           </div>
         </div>
       </section>
 
-      {/* Belief Summary Section */}
-      <section className="py-4 md:py-6 bg-muted">
+      <section className="bg-muted py-12">
         <div className="container">
-          <h2 className="text-3xl md:text-4xl font-bold mb-4 text-center">What I Believe In</h2>
-          <div className="p-6 rounded-lg bg-muted/50 hover:bg-muted transition-colors">
-            <p className="text-base">  
-            I follow a set of core principles that guide my decisions. 
-            Whenever I face a meaningful choice—whether it’s about work, relationships, or how I spend my time, money, or energy—I turn to these principles. 
-            They’re deeply personal, but I’m sharing them in the hope that they offer insight into how I think and make decisions.
-           </p>
-          </div>
-          <div className="text-center mt-4">
-            <Button asChild>
-              <Link href="/principles">View All Principles</Link>
-            </Button>
-          </div>
+          <h2 className="mb-4 text-center">What I Believe In</h2>
+          <p className="panel mb-4">{principlesIntro}</p>
+          <p className="text-center">
+            <Link href="/principles/" className="btn-primary">
+              View All Principles
+            </Link>
+          </p>
         </div>
       </section>
-    </SiteLayout >
+
+      <section className="py-12">
+        <div className="container">
+          <h2 className="mb-8 text-center">My Writing</h2>
+          <PostList posts={posts} />
+          <p className="mt-8 text-center">
+            <a href="https://obtainable.ai/blog" className="btn-outline">
+              Visit the Blog
+            </a>
+          </p>
+        </div>
+      </section>
+      <JsonLd data={jsonLd} />
+    </>
   )
 }

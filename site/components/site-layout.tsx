@@ -1,47 +1,38 @@
-import type React from "react"
+import type { ReactNode } from "react"
 import Link from "next/link"
-import { Button } from "@/components/ui/button"
-import { Github, Mail, Linkedin } from "lucide-react"
-import { ThemeToggle } from "@/components/theme-toggle"
+import { Icon, type IconName } from "@/components/icon"
 import { MobileMenu } from "@/components/mobile-menu"
+import { ThemeToggle } from "@/components/theme-toggle"
+import { pages } from "@/content/nav"
+import { contacts } from "@/content/profile"
 
-interface SiteLayoutProps {
-  children: React.ReactNode
-}
+const iconFor: Record<string, IconName> = { Email: "mail", LinkedIn: "linkedin", GitHub: "github" }
+const quietLink = "text-muted-foreground transition-colors hover:text-foreground"
 
-export function SiteLayout({ children }: SiteLayoutProps) {
+export function SiteLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="flex flex-col min-h-screen">
-      <header className="sticky top-0 z-10 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+    <div className="flex min-h-screen flex-col">
+      <header className="sticky top-0 z-10 w-full border-b bg-background">
         <div className="container flex h-16 items-center justify-between">
-          <div className="font-bold text-xl">
-            <Link href="/">Ayan Sen</Link>
-          </div>
-          <nav className="hidden md:flex gap-6">
-            <Link href="/" className="text-muted-foreground hover:text-foreground transition-colors">
-              Home
-            </Link>
-            <Link href="/experience" className="text-muted-foreground hover:text-foreground transition-colors">
-              Experience
-            </Link>
-            <Link href="/principles" className="text-muted-foreground hover:text-foreground transition-colors">
-              Principles
-            </Link>
+          <Link href="/" className="text-xl font-bold">
+            Ayan Sen
+          </Link>
+          <nav aria-label="Main" className="hidden gap-6 md:flex">
+            {pages.map((page) => (
+              <Link key={page.href} href={page.href} className={quietLink}>
+                {page.label}
+              </Link>
+            ))}
           </nav>
           <div className="flex items-center gap-2">
             <ThemeToggle />
-            <Button variant="ghost" size="icon" asChild>
-              <Link href="https://github.com/ayansen" target="_blank" rel="noopener noreferrer">
-                <Github className="h-5 w-5" />
-                <span className="sr-only">GitHub</span>
-              </Link>
-            </Button>
-            <Button variant="ghost" size="icon" asChild>
-              <Link href="https://linkedin.com/in/ayansen89" target="_blank" rel="noopener noreferrer">
-                <Linkedin className="h-5 w-5" />
-                <span className="sr-only">LinkedIn</span>
-              </Link>
-            </Button>
+            {contacts
+              .filter((contact) => contact.label !== "Email")
+              .map((contact) => (
+                <a key={contact.href} href={contact.href} aria-label={contact.label} className="btn-icon">
+                  <Icon name={iconFor[contact.label]} />
+                </a>
+              ))}
             <MobileMenu />
           </div>
         </div>
@@ -49,89 +40,38 @@ export function SiteLayout({ children }: SiteLayoutProps) {
 
       <main className="flex-1">{children}</main>
 
-      <footer className="py-4 border-t">
+      <footer className="border-t py-4 text-xs text-muted-foreground">
         <div className="container">
-          <div className="grid gap-4 md:grid-cols-3 mb-4">
+          <div className="mb-4 grid gap-4 md:grid-cols-3">
             <div>
-              <h3 className="text-sm font-semibold mb-2">About</h3>
-              <p className="text-xs text-muted-foreground">
-                Principal engineer with experience in turning ideas into real, useful products.
-              </p>
+              <p className="mb-2 text-sm font-semibold text-foreground">About</p>
+              <p>The principles I live and work by, my writing, and my work as a principal engineer.</p>
             </div>
-            <div>
-              <h3 className="text-sm font-semibold mb-2">Navigation</h3>
-              <nav className="flex flex-col gap-1">
-                <Link href="/" className="text-xs text-muted-foreground hover:text-foreground transition-colors">
-                  Home
+            <nav aria-label="Footer" className="flex flex-col items-start gap-1">
+              <p className="mb-1 text-sm font-semibold text-foreground">Navigation</p>
+              {pages.map((page) => (
+                <Link key={page.href} href={page.href} className={quietLink}>
+                  {page.label}
                 </Link>
-                <Link href="/experience" className="text-xs text-muted-foreground hover:text-foreground transition-colors">
-                  Experience
-                </Link>
-                <Link
-                  href="/principles" className="text-xs text-muted-foreground hover:text-foreground transition-colors">
-                  Principles
-                </Link>
-              </nav>
-            </div>
-            <div>
-              <h3 className="text-sm font-semibold mb-2">Contact</h3>
-              <div className="space-y-1">
-                <div className="flex items-center gap-1">
-                  <Mail className="h-3 w-3 text-muted-foreground" />
-                  <span className="text-xs text-muted-foreground">ayan.sen@example.com</span>
-                </div>
-                <div className="flex items-center gap-1">
-                  <Linkedin className="h-3 w-3 text-muted-foreground" />
-                  <Link
-                    href="https://linkedin.com/in/ayansen89"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-xs text-muted-foreground hover:text-foreground transition-colors"
-                  >
-                    linkedin.com/in/ayansen89
-                  </Link>
-                </div>
-                <div className="flex items-center gap-1">
-                  <Github className="h-3 w-3 text-muted-foreground" />
-                  <Link
-                    href="https://github.com/ayansen"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-xs text-muted-foreground hover:text-foreground transition-colors"
-                  >
-                    github.com/ayansen
-                  </Link>
-                </div>
-              </div>
+              ))}
+              <a href="https://obtainable.ai/blog" className={quietLink}>
+                Blog
+              </a>
+              <a href="/llms.txt" className={quietLink}>
+                For AI agents (llms.txt)
+              </a>
+            </nav>
+            <div className="flex flex-col items-start gap-1">
+              <p className="mb-1 text-sm font-semibold text-foreground">Contact</p>
+              {contacts.map((contact) => (
+                <a key={contact.href} href={contact.href} className={`flex items-center gap-1 ${quietLink}`}>
+                  <Icon name={iconFor[contact.label]} className="h-3 w-3" />
+                  {contact.text}
+                </a>
+              ))}
             </div>
           </div>
-          <div className="border-t pt-3 flex flex-col md:flex-row items-center justify-between gap-2">
-            <div className="text-center md:text-left">
-              <p className="text-xs text-muted-foreground">
-                © {new Date().getFullYear()} Ayan Sen. All rights reserved.
-              </p>
-            </div>
-            <div className="flex items-center gap-2">
-              <Button variant="ghost" size="sm" asChild className="h-7 w-7 p-0">
-                <Link href="https://github.com/ayansen" target="_blank" rel="noopener noreferrer">
-                  <Github className="h-4 w-4" />
-                  <span className="sr-only">GitHub</span>
-                </Link>
-              </Button>
-              <Button variant="ghost" size="sm" asChild className="h-7 w-7 p-0">
-                <Link href="https://linkedin.com/in/ayansen89" target="_blank" rel="noopener noreferrer">
-                  <Linkedin className="h-4 w-4" />
-                  <span className="sr-only">LinkedIn</span>
-                </Link>
-              </Button>
-              <Button variant="ghost" size="sm" asChild className="h-7 w-7 p-0">
-                <Link href="mailto:ayan.sen@example.com">
-                  <Mail className="h-4 w-4" />
-                  <span className="sr-only">Email</span>
-                </Link>
-              </Button>
-            </div>
-          </div>
+          <p className="border-t pt-3">© {new Date().getFullYear()} Ayan Sen. All rights reserved.</p>
         </div>
       </footer>
     </div>
